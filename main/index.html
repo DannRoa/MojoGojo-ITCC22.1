@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Secure Login · Christmas Portal</title>
+<meta name="claude:search" content="A two-step login page with username, password and a six-digit email one-time code. After signing in it shows a festive Christmas scene with falling snow, a tree, colorful graffiti-style Merry Christmas and Happy New Year text, and synthesized jingle music. Three team photos sit above a Merry Christmas from MojoGojo greeting.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rock+Salt&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<main class="view" id="v1">
+  <form class="card" id="f1" onsubmit="return false">
+    <div class="tree-icon">🎄</div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to continue to the portal.</p>
+    <label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="off">
+    <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+    <label for="em">Email for verification code</label><input id="em" type="email" placeholder="you@example.com" autocomplete="email">
+    <div class="err" id="e1" aria-live="polite"></div>
+    <button class="btn" id="b1">Continue</button>
+  </form>
+</main>
+
+<main class="view hidden" id="v2">
+  <form class="card" id="f2" onsubmit="return false">
+    <div class="tree-icon">🔐</div>
+    <h1>Two-step verification</h1>
+    <p class="sub" id="sub2">Enter the 6-digit code we emailed you.</p>
+    <label for="o">Verification code</label><input id="o" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <div class="err" id="e2" aria-live="polite"></div>
+    <button class="btn" id="b2">Verify &amp; sign in</button>
+    <div class="row"><button type="button" class="link" id="rs">Resend code</button><span id="tm" style="color:var(--muted);font-size:.85rem"></span></div>
+    <div class="row"><button type="button" class="link" id="bk">← Back</button></div>
+  </form>
+</main>
+
+<main class="view hidden" id="xmas">
+  <div class="stars" id="stars"></div>
+  <div class="lights" id="lights"></div>
+  <div class="wall">
+    <div class="photos">
+      <figure class="ph side l"><img src="images/left.jpg" alt="MojoGojo member" loading="eager"></figure>
+      <figure class="ph mid"><img src="images/center.jpg" alt="MojoGojo member" loading="eager"></figure>
+      <figure class="ph side r"><img src="images/right.jpg" alt="MojoGojo member" loading="eager"></figure>
+    </div>
+    <h1 class="g a">Merry Christmas</h1>
+    <div class="drip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2 class="g b">from MojoGojo to you!</h2>
+    <div class="tag">~ and a Happy New Year ~</div>
+    <div class="deco">🎅 🎄 🎁 ⛄ 🔔 ✨</div>
+  </div>
+  <div class="ctl"><button id="mu">🔊 Music on</button><button id="lo">Sign out</button></div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
