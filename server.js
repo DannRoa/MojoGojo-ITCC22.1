@@ -1,30 +1,21 @@
 require("dotenv").config();
 const express = require("express");
-const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 const path = require("path");
 
 const {
   APP_USER = "ITCC22.1A",
   APP_PASS = "cyberops",
-  SMTP_HOST,
-  SMTP_PORT = 587,
-  SMTP_USER,
-  SMTP_PASS,
-  MAIL_FROM = SMTP_USER,
+  MAILJET_API_KEY,
+  MAILJET_SECRET_KEY,
+  MAIL_FROM_EMAIL,
+  MAIL_FROM_NAME = "Secure Portal",
   PORT = 3000,
 } = process.env;
 
 const app = express();
 app.use(express.json({ limit: "2kb" }));
 app.use(express.static(path.join(__dirname, "main")));
-
-const transporter = nodemailer.createTransport({
-  host: SMTP_HOST,
-  port: +SMTP_PORT,
-  secure: +SMTP_PORT === 465,
-  auth: { user: SMTP_USER, pass: SMTP_PASS },
-});
 
 const TTL = 5 * 60 * 1000; // code lifetime
 const MAX_TRIES = 3;
@@ -51,17 +42,34 @@ async function sendOtp(s) {
   s.expires = Date.now() + TTL;
   s.tries = 0;
   s.sentAt = Date.now();
-  await transporter.sendMail({
-    from: MAIL_FROM,
-    to: s.email,
-    subject: "Your verification code",
-    text: `Your verification code is ${code}. It expires in 5 minutes. If you did not try to sign in, ignore this email.`,
-    html: `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #ddd;border-radius:12px">
-      <h2>🎄 Verification code</h2>
-      <p>Use this code to finish signing in:</p>
-      <p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#c1121f">${code}</p>
-      <p style="color:#666">Expires in 5 minutes. If this wasn't you, ignore this email.</p></div>`,
+  const r = await fetch("https://api.mailjet.com/v3.1/send", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization:
+        "Basic " +
+        Buffer.from(`${MAILJET_API_KEY}:${MAILJET_SECRET_KEY}`).toString(
+          "base64",
+        ),
+    },
+    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({
+      Messages: [
+        {
+          From: { Email: MAIL_FROM_EMAIL, Name: MAIL_FROM_NAME },
+          To: [{ Email: s.email }],
+          Subject: "Your verification code",
+          TextPart: `Your verification code is ${code}. It expires in 5 minutes.`,
+          HTMLPart: `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #ddd;border-radius:12px">
+          <h2>🎄 Verification code</h2>
+          <p>Use this code to finish signing in:</p>
+          <p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#c1121f">${code}</p>
+          <p style="color:#666">Expires in 5 minutes. If this wasn't you, ignore this email.</p></div>`,
+        },
+      ],
+    }),
   });
+  if (!r.ok) throw new Error(`Mailjet ${r.status}: ${await r.text()}`);
 }
 
 app.post("/api/login", (req, res) => {
